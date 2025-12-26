@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雄女114-1 高三英文第3次段考 (修正版 v4)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f3f4f6; padding-bottom: 80px; }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        .card { transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .correct-opt { background-color: #d1fae5; border-left: 4px solid #10b981; font-weight: 500; }
+        .wrong-opt { opacity: 0.7; }
+        .cloze-slot { color: #2563eb; border-bottom: 2px solid #2563eb; font-weight: bold; padding: 0 4px; display: inline-block; }
+        .ctx-label { font-size: 0.7rem; text-transform: uppercase; color: #9ca3af; font-weight: bold; margin-bottom: 0.25rem; display: block; }
+    </style>
+</head>
+<body>
+
+    <header class="sticky top-0 z-50 bg-white shadow-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🏫</span>
+                    <h1 class="text-lg md:text-xl font-bold text-gray-800 tracking-wide">雄女114-1 高三英文 第三次段考</h1>
+                </div>
+                
+                <div class="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
+                    <input type="number" id="qInput" placeholder="題號 (1-80)" 
+                           class="w-28 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-center"
+                           onkeypress="handleEnter(event)">
+                    
+                    <button onclick="queryOne()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition shadow-sm flex items-center">
+                        🔍 查詢
+                    </button>
+                    
+                    <button onclick="renderAllAnswers()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md transition shadow-sm">
+                        🟩 所有答案
+                    </button>
+                    
+                    <button onclick="renderAllDetails()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md transition shadow-sm">
+                        🟪 所有詳解
+                    </button>
+                    
+                    <button onclick="cleanView()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition shadow-sm">
+                        ⬜ 清除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="contentArea" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
+        <div class="text-center text-gray-500 mt-20">
+            <h2 class="text-2xl font-light mb-4">請輸入題號或選擇功能開始複習</h2>
+            <p class="text-sm">支援單題查詢、全卷瀏覽與詳細解析模式</p>
+            <p class="text-xs mt-2 text-gray-400">🔥 已更新：第 78 題答案修正為 4, 5</p>
+        </div>
+    </main>
+
+    <footer class="fixed bottom-0 w-full bg-gray-800 text-gray-300 text-sm py-3 z-40 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+            <div>
+                <span class="mr-4">📄 本頁總瀏覽: <span id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv" class="font-bold text-white"></span></span></span>
+                <span>🤖 AI 輔助解析</span>
+            </div>
+            <div>
+                <span>本次操作: <span id="sessionCount" class="font-bold text-yellow-400">0</span> 次</span>
+            </div>
+        </div>
+    </footer>
+
+<script>
+// ==========================================
+// DATA SECTION
+// ==========================================
+const examData = [
+    // --- I. Vocabulary ---
+    { id: 1, type: "single", ans: "B", q: "The proposal encountered fierce ______ , forcing the council to reconsider its approach to urban development policies.", ops: {A:"integration", B:"opposition", C:"evacuation", D:"transmission"}, trans: "這項提案遭遇了激烈的反對，迫使議會重新考慮其城市發展政策。", reason: "Opposition (反對) 符合「迫使重新考慮」的語境。" },
+    { id: 2, type: "single", ans: "A", q: "Tina ______ her argument into the center of the discussion, demanding attention from all committee members.", ops: {A:"thrust", B:"despised", C:"retained", D:"concealed"}, trans: "Tina 將她的論點猛力推向討論的核心，要求所有委員會成員關注。", reason: "Thrust (猛推、插入) 描述將議題強行帶入討論的動作。" },
+    { id: 3, type: "single", ans: "C", q: "The investigators followed several ______ tips and uncovered corruption without revealing sources.", ops: {A:"dreadful", B:"conventional", C:"anonymous", D:"compulsory"}, trans: "調查人員根據幾條匿名線索，在未透露來源的情況下揭發了貪腐。", reason: "without revealing sources 對應 Anonymous (匿名的)。" },
+    { id: 4, type: "single", ans: "D", q: "The journalist's ______ guided every decision, ensuring that the truth was reported fairly despite the pressure to give in.", ops: {A:"route", B:"privilege", C:"margin", D:"conscience"}, trans: "這位記者的良知指引著每一個決定，確保在屈服的壓力下仍能公正報導真相。", reason: "Conscience (良知) 指引道德決策。" },
+    { id: 5, type: "single", ans: "A", q: "To secure his rights, the engineer needed to ______ the software algorithm before presenting it to potential investors at the conference.", ops: {A:"patent", B:"imitate", C:"conceive", D:"alternate"}, trans: "為了保障權益，工程師需要在展示前先為演算法申請專利。", reason: "Secure rights 對應 Patent (申請專利)。" },
+    { id: 6, type: "single", ans: "A", q: "The lawyer argued that her client had a(n) ______ reason for refusing the contract because the company failed to meet key requirements.", ops: {A:"legitimate", B:"modest", C:"peculiar", D:"desperate"}, trans: "律師辯稱她的當事人有正當理由拒絕合約...", reason: "Legitimate (合法的、正當的)。" },
+    { id: 7, type: "single", ans: "C", q: "He bought the expensive headphones on ______ but later regretted it since he already had a perfectly good pair at home.", ops: {A:"mercy", B:"shortage", C:"impulse", D:"caution"}, trans: "他一時衝動買下了昂貴的耳機...", reason: "On impulse (一時衝動)。" },
+    { id: 8, type: "single", ans: "D", q: "The city government plans to ______ a new recycling program that encourages residents to reduce waste and protect the environment.", ops: {A:"converse", B:"regulate", C:"manifest", D:"initiate"}, trans: "市政府計畫發起一項新的回收計畫...", reason: "Initiate (發起、開始)。" },
+    { id: 9, type: "single", ans: "C", q: "The medieval castle was designed with thick stone walls and high towers to ______ it against enemy attacks.", ops: {A:"diminish", B:"scatter", C:"fortify", D:"prohibit"}, trans: "這座中世紀城堡設計有厚石牆和高塔，以防禦敵人的攻擊。", reason: "Fortify (加強防禦、築堡)。" },
+    { id: 10, type: "single", ans: "D", q: "The audience was completely ______ by the speaker's powerful storytelling and charismatic presence.", ops: {A:"shattered", B:"invaded", C:"conducted", D:"enchanted"}, trans: "觀眾完全被演講者強而有力的敘事和充滿魅力的風采所迷住了。", reason: "Enchanted (使著迷)。" },
+    { id: 11, type: "single", ans: "A", q: "When the fire alarm suddenly rang in the crowded theater, people rushed ______ towards the exits.", ops: {A:"frantically", B:"decently", C:"liberally", D:"inherently"}, trans: "當擁擠的劇院突然響起火警時，人們瘋狂地衝向出口。", reason: "Frantically (手忙腳亂地)。" },
+    { id: 12, type: "single", ans: "B", q: "The team has won five ______ games, setting a new record for the longest winning run in the league.", ops: {A:"supportive", B:"consecutive", C:"vigorous", D:"contagious"}, trans: "該隊已連續贏得五場比賽...", reason: "Consecutive (連續的)。" },
+    { id: 13, type: "single", ans: "A", q: "The boss spent the morning ______ letters to her secretary...", ops: {A:"dictating", B:"acquainting", C:"notifying", D:"browsing"}, trans: "老闆整個早上都在對秘書口述信件...", reason: "Dictate (口述)。" },
+    { id: 14, type: "single", ans: "D", q: "The committee had to seek a ______ through the negotiation, as the initial proposals were too polarized...", ops: {A:"formula", B:"reservation", C:"miniature", D:"compromise"}, trans: "委員會必須透過談判尋求妥協...", reason: "Compromise (妥協)。" },
+    { id: 15, type: "single", ans: "B", q: "When his friends discussed which movie to watch, Quan remained ______ and didn't express any preference.", ops: {A:"ignorant", B:"indifferent", C:"moderate", D:"muscular"}, trans: "Quan 保持冷漠，沒有表達任何偏好。", reason: "Indifferent (漠不關心的)。" },
+
+    // --- II. Cloze (Contextual) ---
+    // Passage A (Denmark)
+    { 
+        id: 16, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"draft", kk:"/dræft/", pos:"n.", def:"徵兵；草稿"},
+            {w:"lottery", kk:"/ˈlɑtəri/", pos:"n.", def:"抽籤；彩券"},
+            {w:"equality", kk:"/ɪˈkwɑləti/", pos:"n.", def:"平等"}
+        ],
+        context: { pre: "Beginning July 1, 2025, Danish women will enter the draft lottery when they turn 18.", target: "__16__ selected, they will serve for 11 months like men.", post: "Although this move appears to promote gender equality, its timing reflects urgent concerns over __17__." }, 
+        ops: {A:"To be", B:"Whoever", C:"Once", D:"As"}, 
+        trans: {pre:"從2025年7月1日開始，丹麥女性年滿18歲時將參加徵兵抽籤。", target:"一旦被選中，她們將像男性一樣服役11個月。", post:"雖然此舉看似提倡性別平等，但其時機反映了對 __17__ 的迫切擔憂。"} , 
+        reason: "Once selected 為 Once (they are) selected 的分詞構句省略，意為「一旦...」。"
+    },
+    { 
+        id: 17, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"urgent", kk:"/ˈɜrʤənt/", pos:"adj.", def:"緊急的；迫切的"},
+            {w:"conflict", kk:"/ˈkɑnflɪkt/", pos:"n.", def:"衝突"},
+            {w:"readiness", kk:"/ˈrɛdinɪs/", pos:"n.", def:"準備就緒；戰備狀態"}
+        ],
+        context: { pre: "__16__ selected, they will serve for 11 months like men.", target: "Although this move appears to promote gender equality, its timing reflects urgent concerns over __17__.", post: "As the conflict in Ukraine raises fears of a wider European crisis, Denmark acknowledges the need to strengthen its readiness." }, 
+        ops: {A:"population control", B:"regional instability", C:"political reforms", D:"internal conflicts"}, 
+        trans: {pre:"一旦被選中，她們將像男性一樣服役11個月。", target:"雖然此舉看似提倡性別平等，但其時機反映了對 __17__ 的迫切擔憂。", post:"隨著烏克蘭衝突引發對更廣泛歐洲危機的恐懼，丹麥承認有必要加強其戰備狀態。"}, 
+        reason: "後文提到烏克蘭衝突與歐洲危機，指涉的是 Regional instability (區域不穩定)。" 
+    },
+    { 
+        id: 18, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"aggression", kk:"/əˈgrɛʃən/", pos:"n.", def:"侵略；攻擊"},
+            {w:"tactic", kk:"/ˈtæktɪk/", pos:"n.", def:"戰術；策略"},
+            {w:"preparedness", kk:"/prɪˈpɛrədnɪs/", pos:"n.", def:"有準備的狀態"}
+        ],
+        context: { pre: "The government stresses that the policy is not a show of aggression;", target: "__18__ it is a tactic to prevent war and meet NATO's expectations for higher preparedness among its members.", post: "Similar approaches can be seen in Norway and Sweden, which see the inclusion of women as part of efforts to modernize their forces and respond to social expectations." }, 
+        ops: {A:"among others", B:"after all", C:"likewise", D:"rather"}, 
+        trans: {pre:"政府強調該政策並非侵略的表現；", target:"相反地，它是預防戰爭並達到北約對成員國更高戰備期望的策略。", post:"挪威和瑞典也可見類似作法，這些國家將女性納入視為軍隊現代化與回應社會期望的一部分。"}, 
+        reason: "Not A... rather B... (不是A，而是B) 的句型結構。" 
+    },
+    { 
+        id: 19, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"persistent", kk:"/pərˈsɪstənt/", pos:"adj.", def:"持續的；堅持不懈的"},
+            {w:"conscription", kk:"/kənˈskrɪpʃən/", pos:"n.", def:"徵兵制"},
+            {w:"infrastructure", kk:"/ˈɪnfrəˌstrʌkʧər/", pos:"n.", def:"基礎建設"}
+        ],
+        context: { pre: "The island faces persistent security threats and an aging population, making manpower needs a constant challenge.", target: "__19__, expanding conscription would require greater training capacity, better infrastructure, safer living conditions, and strong protections against harassment or gender-based discrimination.", post: "The importance of these issues can't be __20__ enough." }, 
+        ops: {A:"With the idea's promise", B:"As the idea has promised", C:"Despite the doubts on its promises", D:"Promising as the idea may seem"}, 
+        trans: {pre:"這座島嶼面臨持續的安全威脅與人口老化，使得人力需求成為持續的挑戰。", target:"儘管這個想法看似有希望，但擴大徵兵將需要更大的訓練量能、更好的基礎設施、更安全的生活條件，以及針對騷擾或性別歧視的強力保護。", post:"這些問題的重要性再怎麼強調都不為過。"}, 
+        reason: "Promising as the idea may seem 為倒裝句型 (Adj + as + S + V)，表示「儘管...」。" 
+    },
+    { 
+        id: 20, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"harassment", kk:"/həˈræsmənt/", pos:"n.", def:"騷擾"},
+            {w:"discrimination", kk:"/dɪˌskrɪməˈneʃən/", pos:"n.", def:"歧視"},
+            {w:"address", kk:"/əˈdrɛs/", pos:"v.", def:"處理；解決"}
+        ],
+        context: { pre: "__19__, expanding conscription would require greater training capacity... and strong protections against harassment or gender-based discrimination.", target: "The importance of these issues can't be __20__ enough.", post: "Female conscription won't genuinely support the nation's long-term security __21__ these practical barriers are fully addressed." }, 
+        ops: {A:"emphasized", B:"supervised", C:"overlooked", D:"perceived"}, 
+        trans: {pre:"儘管這個想法看似有希望...以及針對騷擾或性別歧視的強力保護。", target:"這些問題的重要性再怎麼強調都不為過。", post:"除非這些實際障礙得到充分解決，否則女性徵兵無法真正支持國家安全。"}, 
+        reason: "cannot be emphasized enough 為慣用語，意指「再怎麼強調也不為過」。" 
+    },
+    { 
+        id: 21, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"genuinely", kk:"/ˈʤɛnjəwənli/", pos:"adv.", def:"真誠地；真正地"},
+            {w:"barrier", kk:"/ˈbæriər/", pos:"n.", def:"障礙；屏障"},
+            {w:"modernize", kk:"/ˈmɑdərˌnaɪz/", pos:"v.", def:"現代化"}
+        ],
+        context: { pre: "The importance of these issues can't be __20__ enough.", target: "Female conscription won't genuinely support the nation's long-term security __21__ these practical barriers are fully addressed.", post: "Similar approaches can be seen in Norway and Sweden..." }, 
+        ops: {A:"when", B:"since", C:"unless", D:"though"}, 
+        trans: {pre:"這些問題的重要性再怎麼強調都不為過。", target:"除非這些實際障礙得到充分解決，否則女性徵兵無法真正支持國家的長期安全。", post:"挪威和瑞典也可見類似作法..."}, 
+        reason: "Unless (除非) 引導條件句，符合語意邏輯。" 
+    },
+
+    // Passage B (Mariana Trench)
+    { 
+        id: 22, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"remote", kk:"/rɪˈmoʊt/", pos:"adj.", def:"遙遠的；偏僻的"},
+            {w:"creature", kk:"/ˈkriʧər/", pos:"n.", def:"生物"},
+            {w:"chemical", kk:"/ˈkɛmɪkəl/", pos:"n.", def:"化學物質"}
+        ],
+        context: { pre: "When they examined the collected marine life during the dive, the team realized that even this remote place could still be affected by pollution.", target: "The __22__ showed that tiny sea creatures from more than seven miles below the surface had shockingly high amounts of harmful chemicals.", post: "__23__, the pollution levels were even higher than those found in some of the world's most contaminated rivers." }, 
+        ops: {A:"genres", B:"breeds", C:"opinions", D:"samples"}, 
+        trans: {pre:"當他們檢查潛水期間收集的海洋生物時，團隊意識到即使是這個偏遠地方也可能受到污染影響。", target:"樣本顯示，來自海面下七英里處的微小生物體內含有驚人高量的有害化學物質。", post:"事實上，其污染程度甚至高於世界上一些污染最嚴重的河流。"}, 
+        reason: "科學研究採集的東西稱為 Samples (樣本)。" 
+    },
+    { 
+        id: 23, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"shockingly", kk:"/ˈʃɑkɪŋli/", pos:"adv.", def:"令人震驚地"},
+            {w:"contaminated", kk:"/kənˈtæməˌneɪtɪd/", pos:"adj.", def:"受污染的"},
+            {w:"substance", kk:"/ˈsʌbstəns/", pos:"n.", def:"物質"}
+        ],
+        context: { pre: "The __22__ showed that tiny sea creatures from more than seven miles below the surface had shockingly high amounts of harmful chemicals.", target: "__23__, the pollution levels were even higher than those found in some of the world's most contaminated rivers.", post: "These toxic substances, once used in factories and everyday products, can __24__ the environment for many years." }, 
+        ops: {A:"For instance", B:"In fact", C:"In other words", D:"As a result"}, 
+        trans: {pre:"樣本顯示，來自海面下七英里處的微小生物體內含有驚人高量的有害化學物質。", target:"事實上，其污染程度甚至高於世界上一些污染最嚴重的河流。", post:"這些有毒物質，曾經用於工廠和日常產品中，可以在環境中持續存在多年。"}, 
+        reason: "In fact (事實上) 用於加強語氣，指出更驚人的發現。" 
+    },
+    { 
+        id: 24, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"toxic", kk:"/ˈtɑksɪk/", pos:"adj.", def:"有毒的"},
+            {w:"ban", kk:"/bæn/", pos:"v.", def:"禁止"},
+            {w:"ecosystem", kk:"/ˈikoʊˌsɪstəm/", pos:"n.", def:"生態系統"}
+        ],
+        context: { pre: "__23__, the pollution levels were even higher than those found in some of the world's most contaminated rivers.", target: "These toxic substances, once used in factories and everyday products, can __24__ the environment for many years.", post: "Even though they were banned long ago, they still travel across oceans and reach areas far from human activity." }, 
+        ops: {A:"persist in", B:"carry on", C:"live out", D:"conform to"}, 
+        trans: {pre:"事實上，其污染程度甚至高於世界上一些污染最嚴重的河流。", target:"這些有毒物質，曾經用於工廠和日常產品中，可以在環境中持續存在多年。", post:"即使很久以前就被禁止，它們仍然穿越海洋，到達遠離人類活動的區域。"}, 
+        reason: "Persist in (持續存在於) 描述汙染物長期滯留環境。" 
+    },
+    { 
+        id: 25, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"pollutant", kk:"/pəˈlutənt/", pos:"n.", def:"污染物"},
+            {w:"attach", kk:"/əˈtæʧ/", pos:"v.", def:"附著；連結"},
+            {w:"trap", kk:"/træp/", pos:"v.", def:"困住；誘捕"}
+        ],
+        context: { pre: "They discovered that many pollutants attach themselves to floating plastic waste that some sea creatures mistake for food.", target: "However, these harmful substances cannot be fully __25__ and remained trapped inside their bodies.", post: "Later, when the creatures die, their bodies sink to the bottom of the ocean, where other species feed on them and absorb the same pollutants." }, 
+        ops: {A:"mingled", B:"executed", C:"digested", D:"ruined"}, 
+        trans: {pre:"他們發現許多污染物附著在漂浮的塑膠廢料上，被一些海洋生物誤認為食物。", target:"然而，這些有害物質無法被完全消化，並滯留在牠們的體內。", post:"後來，當這些生物死亡時，牠們的屍體沉入海底，其他物種以它們為食並吸收了相同的污染物。"}, 
+        reason: "生物吃下後無法處理，故選 Digested (消化)。" 
+    },
+    { 
+        id: 26, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"absorb", kk:"/əbˈzɔrb/", pos:"v.", def:"吸收"},
+            {w:"species", kk:"/ˈspiʃiz/", pos:"n.", def:"物種"},
+            {w:"food chain", kk:"/ˈfud ʧeɪn/", pos:"n.", def:"食物鏈"}
+        ],
+        context: { pre: "Later, when the creatures die, their bodies sink to the bottom of the ocean, where other species feed on them and absorb the same pollutants.", target: "This creates a(n) __26__ process in which chemicals pass from one animal to another.", post: "Through this process, pollution spreads across the entire food chain to the darkest depths, where the real problem goes deeper than it appears." }, 
+        ops: {A:"notorious", B:"demanding", C:"unforeseen", D:"continuous"}, 
+        trans: {pre:"後來，當這些生物死亡時，牠們的屍體沉入海底，其他物種以它們為食並吸收了相同的污染物。", target:"這造成了一個持續的過程，化學物質在動物之間傳遞。", post:"透過這個過程，污染擴散到整個食物鏈直至最黑暗的深處，真正的問題比表面上看起來更深遠。"}, 
+        reason: "Continuous (持續的) 描述食物鏈中汙染物不斷傳遞的過程。" 
+    },
+
+    // Passage C (Okapi)
+    { 
+        id: 27, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"admire", kk:"/ədˈmaɪr/", pos:"v.", def:"欣賞；欽佩"},
+            {w:"symbol", kk:"/ˈsɪmbəl/", pos:"n.", def:"象徵"},
+            {w:"stripe", kk:"/straɪp/", pos:"n.", def:"條紋"}
+        ],
+        context: { pre: "Admired by locals and frequently appearing in cultural symbols of Congo, the okapi clearly holds national importance.", target: "Indeed, the okapi is to Congo __27__ the giant panda is to China.", post: "Despite its zebra-like stripes, the okapi is most closely related to the giraffe." }, 
+        ops: {A:"what", B:"how", C:"that", D:"where"}, 
+        trans: {pre:"霍加狓受到當地人的讚賞，並經常出現在剛果的文化象徵中，顯然具有國家重要性。", target:"事實上，霍加狓之於剛果，就像大貓熊之於中國。", post:"儘管有像斑馬一樣的條紋，霍加狓其實與長頸鹿的親緣關係最近。"}, 
+        reason: "A is to B what C is to D (A之於B猶如C之於D) 為固定句型。" 
+    },
+    { 
+        id: 28, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"distinguish", kk:"/dɪˈstɪŋgwɪʃ/", pos:"v.", def:"區分"},
+            {w:"relative", kk:"/ˈrɛlətɪv/", pos:"n.", def:"親戚"},
+            {w:"presence", kk:"/ˈprɛzəns/", pos:"n.", def:"存在；出現"}
+        ],
+        context: { pre: "Despite its zebra-like stripes, the okapi is most closely related to the giraffe.", target: "Its dark, reddish-brown coat stands in sharp __28__ to the white stripes on its legs.", post: "Overall, the okapi can be easily distinguished from its nearest relative by its much smaller size and the presence of horns only in males." }, 
+        ops: {A:"similarity", B:"contrast", C:"relation", D:"distinction"}, 
+        trans: {pre:"儘管有像斑馬一樣的條紋，霍加狓其實與長頸鹿的親緣關係最近。", target:"牠深紅褐色的皮毛與腿上的白色條紋形成鮮明對比。", post:"總體而言，霍加狓很容易與其近親區分開來，因為體型小得多，且只有雄性有角。"}, 
+        reason: "In sharp contrast to (與...形成鮮明對比) 為固定搭配。" 
+    },
+    { 
+        id: 29, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"mysterious", kk:"/mɪˈstɪriəs/", pos:"adj.", def:"神秘的"},
+            {w:"fleeting", kk:"/ˈflitɪŋ/", pos:"adj.", def:"短暫的；飛逝的"},
+            {w:"glimpse", kk:"/glɪmps/", pos:"n.", def:"一瞥"},
+            {w:"speculate", kk:"/ˈspɛkjəˌleɪt/", pos:"v.", def:"推測"}
+        ],
+        context: { pre: "The Western world first heard rumors of the okapi in 1890, when it was described as a mysterious 'African unicorn.'", target: "Early explorers, who __29__ merely a fleeting glimpse of the animal as it fled, speculated it was a type of rainforest zebra.", post: "It was only after a skeleton was analyzed that naturalists understood they had a relative of the giraffe on their hands." }, 
+        ops: {A:"would catch", B:"were to catch", C:"used to catch", D:"might have caught"}, 
+        trans: {pre:"西方世界最早在1890年聽到關於霍加狓的傳聞，當時它被描述為神秘的「非洲獨角獸」。", target:"早期的探險家可能只在牠逃跑時瞥見了一眼，便推測它是某種雨林斑馬。", post:"直到分析了一副骨架後，博物學家才明白他們發現的是長頸鹿的親戚。"}, 
+        reason: "Might have + Vpp 表示對過去事實的推測 (可能當時...)" 
+    },
+    { 
+        id: 30, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"threat", kk:"/θrɛt/", pos:"n.", def:"威脅"},
+            {w:"corruption", kk:"/kəˈrʌpʃən/", pos:"n.", def:"貪腐；腐敗"},
+            {w:"region", kk:"/ˈriʤən/", pos:"n.", def:"地區"}
+        ],
+        context: { pre: "Today, the okapi is under threat.", target: "Decades of __30__ involving ongoing conflicts and government corruption, has left the region's natural resources unprotected.", post: "As a result, okapi numbers have fallen sharply since 1995, with only about 10,000 __31__." }, 
+        ops: {A:"social transition", B:"public debate", C:"political turbulence", D:"diplomatic negotiation"}, 
+        trans: {pre:"今天，霍加狓正面臨威脅。", target:"數十年的政治動盪，包含持續的衝突與政府貪腐，使得該地區的自然資源未受保護。", post:"結果，霍加狓的數量自1995年以來急劇下降，僅剩約一萬隻。"}, 
+        reason: "描述衝突與貪腐，對應 Political turbulence (政治動盪)。" 
+    },
+    { 
+        id: 31, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"elusive", kk:"/ɪˈlusɪv/", pos:"adj.", def:"難以捉摸的"},
+            {w:"conservationist", kk:"/ˌkɑnsərˈveɪʃənɪst/", pos:"n.", def:"保育人士"},
+            {w:"sharply", kk:"/ˈʃɑrpli/", pos:"adv.", def:"急劇地"}
+        ],
+        context: { pre: "Decades of __30__ involving ongoing conflicts and government corruption, has left the region's natural resources unprotected.", target: "As a result, okapi numbers have fallen sharply since 1995, with only about 10,000 __31__.", post: "Protecting this rare and elusive animal thus becomes a critical task for global conservationists." }, 
+        ops: {A:"remaining", B:"emerging", C:"vanishing", D:"sustaining"}, 
+        trans: {pre:"數十年的政治動盪...使得該地區的自然資源未受保護。", target:"結果，霍加狓的數量自1995年以來急劇下降，僅剩約一萬隻留存。", post:"因此，保護這種稀有且難以捉摸的動物成為全球保育人士的關鍵任務。"}, 
+        reason: "Remaining (剩餘的) 修飾數量。" 
+    },
+
+    // Passage D (Spoons)
+    { 
+        id: 32, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"indispensable", kk:"/ˌɪndɪˈspɛnsəbəl/", pos:"adj.", def:"不可或缺的"},
+            {w:"archaeological", kk:"/ˌɑrkiəˈlɑʤɪkəl/", pos:"adj.", def:"考古學的"},
+            {w:"ceremonial", kk:"/ˌsɛrəˈmoʊniəl/", pos:"adj.", def:"儀式的"}
+        ],
+        context: { pre: "Spoons have played an indispensable role in human daily life for thousands of years.", target: "Although their purposes and materials have changed over time, their basic form—a small bowl-shaped head attached to a long handle—has remained __32__ consistent.", post: "Archaeological evidence traces the origin of spoons to around 1000 BC, when ancient Egyptians crafted spoons from wood, flint, and ivory for ceremonial use." }, 
+        ops: {A:"subsequently", B:"originally", C:"largely", D:"massively"}, 
+        trans: {pre:"湯匙在人類日常生活中扮演不可或缺的角色已有數千年。", target:"雖然它們的用途和材質隨時間改變，但其基本形式——連接長柄的小碗狀頭部——大致上保持一致。", post:"考古證據將湯匙的起源追溯到西元前1000年左右，當時古埃及人用木頭、燧石和象牙製作湯匙用於儀式。"}, 
+        reason: "Largely (大部分地、大致上) 修飾 consistent。" 
+    },
+    { 
+        id: 33, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"priest", kk:"/prist/", pos:"n.", def:"祭司；牧師"},
+            {w:"pharaoh", kk:"/ˈfɛroʊ/", pos:"n.", def:"法老"},
+            {w:"hieroglyph", kk:"/ˈhaɪərəˌglɪf/", pos:"n.", def:"象形文字"}
+        ],
+        context: { pre: "Archaeological evidence traces the origin of spoons to around 1000 BC, when ancient Egyptians crafted spoons from wood, flint, and ivory for ceremonial use.", target: "These early spoons, owned by priests and pharaohs, symbolized status and often had bowls and handles __33__ detailed designs and hieroglyphs.", post: "Later, in ancient Greece and the Roman Empire, people began producing spoons with expensive metals such as bronze or silver, and spoons were typically __34__ the upper classes." }, 
+        ops: {A:"adapted to", B:"carved with", C:"robbed of", D:"accompanied by"}, 
+        trans: {pre:"考古證據將湯匙的起源追溯到西元前1000年左右...", target:"這些早期的湯匙由祭司和法老擁有，象徵地位，且其勺部與柄部常刻有詳細圖案與象形文字。", post:"後來，在古希臘和羅馬帝國，人們開始用青銅或白銀等昂貴金屬製作湯匙，而湯匙通常為上層階級所擁有。"}, 
+        reason: "Carved with (刻有...) 描述木頭或象牙上的裝飾。" 
+    },
+    { 
+        id: 34, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"typically", kk:"/ˈtɪpɪkli/", pos:"adv.", def:"典型地；通常"},
+            {w:"ordinary", kk:"/ˈɔrdəˌnɛri/", pos:"adj.", def:"普通的；平凡的"},
+            {w:"craft", kk:"/kræft/", pos:"v.", def:"製作；工藝"}
+        ],
+        context: { pre: "These early spoons, owned by priests and pharaohs, symbolized status and often had bowls and handles __33__ detailed designs and hieroglyphs.", target: "Later, in ancient Greece and the Roman Empire, people began producing spoons with expensive metals such as bronze or silver, and spoons were typically __34__ the upper classes.", post: "In medieval Europe, ordinary spoons for everyday dining were crafted from horn, wood, or brass, and used by people and animals." }, 
+        ops: {A:"in recognition of", B:"in the possession of", C:"in favor of", D:"in the form of"}, 
+        trans: {pre:"這些早期的湯匙...象徵地位...", target:"後來，在古希臘和羅馬帝國，人們開始用青銅或白銀等昂貴金屬製作湯匙，而湯匙通常為上層階級所擁有。", post:"在中世紀歐洲，日常用餐的普通湯匙由獸角、木頭或黃銅製成，供人畜使用。"}, 
+        reason: "In the possession of (為...所擁有)。" 
+    },
+    { 
+        id: 35, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"utensil", kk:"/juˈtɛnsəl/", pos:"n.", def:"器具；用具"},
+            {w:"gradually", kk:"/ˈgræʤuəli/", pos:"adv.", def:"逐漸地"},
+            {w:"sturdy", kk:"/ˈstɜrdi/", pos:"adj.", def:"堅固的；強健的"}
+        ],
+        context: { pre: "In medieval Europe, ordinary spoons for everyday dining were crafted from horn, wood, or brass, and used by people and animals.", target: "As populations grew, people sought utensils that were more __35__ and metal spoons gradually replaced wooden and other less sturdy ones.", post: "By the late 18th century, the modern spoon had taken shape." }, 
+        ops: {A:"durable", B:"tentative", C:"disposable", D:"constructive"}, 
+        trans: {pre:"在中世紀歐洲，日常用餐的普通湯匙由獸角、木頭或黃銅製成...", target:"隨著人口增長，人們尋求更耐用的器具，金屬湯匙逐漸取代木製及其他較不堅固的湯匙。", post:"到了18世紀末，現代湯匙已然成形。"}, 
+        reason: "後文提到 replaced less sturdy ones (較不堅固的)，故選 Durable (耐用的)。" 
+    },
+    { 
+        id: 36, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"recipe", kk:"/ˈrɛsəpi/", pos:"n.", def:"食譜"},
+            {w:"delicate", kk:"/ˈdɛləkət/", pos:"adj.", def:"精緻的；脆弱的"},
+            {w:"alter", kk:"/ˈɔltər/", pos:"v.", def:"改變"}
+        ],
+        context: { pre: "By the late 18th century, the modern spoon had taken shape.", target: "Today, spoons are used beyond eating. In many recipes, the term 'spoonful' serves as __36__: a teaspoon holds about 5 ml, a dessertspoon about 10 ml, and a tablespoon roughly 15 ml.", post: "Specialists even designed spoons for delicate foods, such as caviar, from materials like wood, gold, or animal horn to avoid altering the flavor." }, 
+        ops: {A:"an operational capacity", B:"a standardized measure", C:"an iconic ornament", D:"a dietary guideline"}, 
+        trans: {pre:"到了18世紀末，現代湯匙已然成形。", target:"今天，湯匙的用途不只是進食。在許多食譜中，「一匙」作為一種標準化度量：茶匙約5毫升，點心匙約10毫升，大湯匙約15毫升。", post:"專家甚至為魚子醬等精緻食物設計了用木頭、黃金或獸角製成的湯匙，以避免改變風味。"}, 
+        reason: "後文列出具體毫升數，表示這是一種 Standardized measure (標準化度量)。" 
+    },
+
+    // --- III. Fill-in (Contextual) ---
+    // Passage A (Debate/PC)
+    { 
+        id: 37, type: "cloze", ans: "BC", 
+        vocab: [
+            {w:"respectful", kk:"/rɪˈspɛktfəl/", pos:"adj.", def:"恭敬的；尊重的"},
+            {w:"assumption", kk:"/əˈsʌmpʃən/", pos:"n.", def:"假設"},
+            {w:"rhythm", kk:"/ˈrɪðəm/", pos:"n.", def:"節奏；韻律"}
+        ],
+        context: { pre: "Mira could still recall the morning when her class first opened a formal debate on political correctness, which unexpectedly changed the rhythm of the semester.", target: "What began as a respectful exchange quickly grew into a(n) __37__ of opinions as students challenged each other's assumptions.", post: "Then, a conflict arose when one girl's negative comment on a movie scene was dismissed as __38__." }, 
+        ops: {BC:"spectrum"}, 
+        trans: {pre:"Mira 仍記得班上第一次針對政治正確展開正式辯論的那個早晨，這意外地改變了學期的節奏。", target:"當學生們挑戰彼此的假設時，原本尊重的交流迅速演變成各種意見的光譜(範圍)。", post:"接著，衝突發生了，一個女孩對電影場景的負面評論被斥為不恰當。"}, 
+        reason: "A spectrum of opinions (各種各樣的意見)。" 
+    },
+    { 
+        id: 38, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"arise", kk:"/əˈraɪz/", pos:"v.", def:"產生；出現"},
+            {w:"dismiss", kk:"/dɪsˈmɪs/", pos:"v.", def:"屏除；駁回"},
+            {w:"tension", kk:"/ˈtɛnʃən/", pos:"n.", def:"緊張局勢"}
+        ],
+        context: { pre: "What began as a respectful exchange quickly grew into a(n) __37__ of opinions as students challenged each other's assumptions.", target: "Then, a conflict arose when one girl's negative comment on a movie scene was dismissed as __38__.", post: "As tension filled the room, several classmates began to feel nervous." }, 
+        ops: {A:"inappropriate"}, 
+        trans: {pre:"當學生們挑戰彼此的假設時，原本尊重的交流迅速演變成各種意見的光譜。", target:"接著，衝突發生了，一個女孩對電影場景的負面評論被斥為不恰當。", post:"隨著緊張氣氛瀰漫教室，幾位同學開始感到緊張。"}, 
+        reason: "Dismissed as inappropriate (被斥為不當)。" 
+    },
+    { 
+        id: 39, type: "cloze", ans: "E", 
+        vocab: [
+            {w:"discomfort", kk:"/dɪsˈkʌmfərt/", pos:"n.", def:"不適；不安"},
+            {w:"subtle", kk:"/ˈsʌtəl/", pos:"adj.", def:"細微的；微妙的"},
+            {w:"frustration", kk:"/frʌˈstreɪʃən/", pos:"n.", def:"挫折"}
+        ],
+        context: { pre: "As tension filled the room, several classmates began to feel nervous.", target: "Sensing the discomfort, the professor stepped in and explained how subtle language choices could __39__ frustration among students from different backgrounds.", post: "A usually quiet classmate then revealed his growing __40__ toward the constantly shifting expectations about acceptable speech." }, 
+        ops: {E:"trigger"}, 
+        trans: {pre:"隨著緊張氣氛瀰漫教室，幾位同學開始感到緊張。", target:"感覺到大家的不安，教授介入並解釋細微的語言選擇如何能引發不同背景學生的挫折感。", post:"一位平時安靜的同學隨後透露，他對關於可接受言論那不斷變化的期望，感到日益增長的怨恨。"}, 
+        reason: "Trigger frustration (引發挫折)。" 
+    },
+    { 
+        id: 40, type: "cloze", ans: "AC", 
+        vocab: [
+            {w:"reveal", kk:"/rɪˈvil/", pos:"v.", def:"揭露；透露"},
+            {w:"shifting", kk:"/ˈʃɪftɪŋ/", pos:"adj.", def:"變動的"},
+            {w:"criticism", kk:"/ˈkrɪtɪˌsɪzəm/", pos:"n.", def:"批評"}
+        ],
+        context: { pre: "Sensing the discomfort, the professor stepped in and explained how subtle language choices could __39__ frustration among students from different backgrounds.", target: "A usually quiet classmate then revealed his growing __40__ toward the constantly shifting expectations about acceptable speech.", post: "It troubled him greatly when he received harsh criticisms for minor mistakes such as inaccurate word choices." }, 
+        ops: {AC:"resentment"}, 
+        trans: {pre:"感覺到大家的不安，教授介入並解釋細微的語言選擇如何能引發...挫折感。", target:"一位平時安靜的同學隨後透露，他對關於可接受言論那不斷變化的期望，感到日益增長的怨恨。", post:"當他因為用詞不精確等小錯誤而受到嚴厲批評時，這讓他非常困擾。"}, 
+        reason: "Growing resentment (日益增長的怨恨)。" 
+    },
+    { 
+        id: 41, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"exclusion", kk:"/ɪkˈskluʒən/", pos:"n.", def:"排斥；排除"},
+            {w:"awareness", kk:"/əˈwɛrnəs/", pos:"n.", def:"意識；察覺"},
+            {w:"phrase", kk:"/freɪz/", pos:"v.", def:"措辭"}
+        ],
+        context: { pre: "It troubled him greatly when he received harsh criticisms for minor mistakes such as inaccurate word choices.", target: "Hearing this, the professor comforted the class, saying, \"Kids, society tries to __41__ exclusion by encouraging awareness, not punishing imperfect phrasing.\"", post: "In later classes, the professor announced the university had introduced a new __42__ requiring every department to hold structured dialogue sessions." }, 
+        ops: {C:"fight against"}, 
+        trans: {pre:"當他因為用詞不精確等小錯誤而受到嚴厲批評時，這讓他非常困擾。", target:"聽到這裡，教授安慰全班說：「孩子們，社會試圖透過鼓勵意識來對抗排斥，而不是懲罰不完美的措辭。」", post:"在後來的課程中，教授宣布大學引進了一項新措施，要求每個系所舉辦結構化的對話會議。"}, 
+        reason: "Fight against exclusion (對抗排斥)。" 
+    },
+    { 
+        id: 42, type: "cloze", ans: "AD", 
+        vocab: [
+            {w:"department", kk:"/dɪˈpɑrtmənt/", pos:"n.", def:"部門；系所"},
+            {w:"structured", kk:"/ˈstrʌkʧərd/", pos:"adj.", def:"有結構的"},
+            {w:"dialogue", kk:"/ˈdaɪəˌlɔg/", pos:"n.", def:"對話"}
+        ],
+        context: { pre: "Hearing this, the professor comforted the class, saying, \"Kids, society tries to __41__ exclusion by encouraging awareness, not punishing imperfect phrasing.\"", target: "In later classes, the professor announced the university had introduced a new __42__ requiring every department to hold structured dialogue sessions.", post: "These sessions were designed to help students __43__ problems surrounding political correctness." }, 
+        ops: {AD:"measure"}, 
+        trans: {pre:"...教授安慰全班說：「孩子們，社會試圖透過鼓勵意識來對抗排斥...」", target:"在後來的課程中，教授宣布大學引進了一項新措施，要求每個系所舉辦結構化的對話會議。", post:"這些會議旨在幫助學生面對圍繞政治正確的問題。"}, 
+        reason: "Introduce a new measure (引進新措施/政策)。" 
+    },
+    { 
+        id: 43, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"surround", kk:"/səˈraʊnd/", pos:"v.", def:"圍繞；環繞"},
+            {w:"guideline", kk:"/ˈgaɪdˌlaɪn/", pos:"n.", def:"指導方針"},
+            {w:"perspective", kk:"/pərˈspɛktɪv/", pos:"n.", def:"觀點；視角"}
+        ],
+        context: { pre: "In later classes, the professor announced the university had introduced a new __42__ requiring every department to hold structured dialogue sessions.", target: "These sessions were designed to help students __43__ problems surrounding political correctness.", post: "Under clearer guidelines, Mira and her classmates began to approach complex ideas more patiently instead of rushing to defend their own perspectives." }, 
+        ops: {B:"confront"}, 
+        trans: {pre:"...教授宣布大學引進了一項新措施，要求每個系所舉辦結構化的對話會議。", target:"這些會議旨在幫助學生面對圍繞政治正確的問題。", post:"在更清晰的指導方針下，Mira 和同學們開始更耐心地處理複雜的想法，而不是急於捍衛自己的觀點。"}, 
+        reason: "Confront problems (面對問題)。" 
+    },
+    { 
+        id: 44, type: "cloze", ans: "AB", 
+        vocab: [
+            {w:"embarrassment", kk:"/ɪmˈbɛrəsmənt/", pos:"n.", def:"尷尬"},
+            {w:"accusatory", kk:"/əˈkjuzəˌtɔri/", pos:"adj.", def:"指責的；控訴的"},
+            {w:"mediate", kk:"/ˈmidiˌeɪt/", pos:"v.", def:"調解"}
+        ],
+        context: { pre: "Under clearer guidelines, Mira and her classmates began to approach complex ideas more patiently instead of rushing to defend their own perspectives.", target: "Moreover, during these classes, the professor tried to __44__ students from embarrassment by showing how to ask questions without sounding accusatory.", post: "One session featured a(n) __45__ alumna who shared her experience mediating public disputes shaped by cultural misunderstandings and shifting norms." }, 
+        ops: {AB:"shield"}, 
+        trans: {pre:"...Mira 和同學們開始更耐心地處理複雜的想法...", target:"此外，在這些課堂上，教授試圖透過示範如何提問而不顯得指責，來保護學生免於尷尬。", post:"一場會議邀請了一位傑出的校友，分享她調解由文化誤解和變動規範所形塑的公共爭議的經驗。"}, 
+        reason: "Shield ... from (保護...免於)。" 
+    },
+    { 
+        id: 45, type: "cloze", ans: "AE", 
+        vocab: [
+            {w:"alumna", kk:"/əˈlʌmnə/", pos:"n.", def:"女校友"},
+            {w:"dispute", kk:"/dɪˈspjut/", pos:"n.", def:"爭端"},
+            {w:"norm", kk:"/nɔrm/", pos:"n.", def:"規範；常態"}
+        ],
+        context: { pre: "Moreover, during these classes, the professor tried to __44__ students from embarrassment by showing how to ask questions without sounding accusatory.", target: "One session featured a(n) __45__ alumna who shared her experience mediating public disputes shaped by cultural misunderstandings and shifting norms.", post: "She encouraged students to __46__ mutual understanding during intense disagreements." }, 
+        ops: {AE:"prominent"}, 
+        trans: {pre:"...教授試圖...保護學生免於尷尬。", target:"一場會議邀請了一位傑出的校友，分享她調解由文化誤解和變動規範所形塑的公共爭議的經驗。", post:"她鼓勵學生在激烈的意見分歧中，努力爭取相互理解。"}, 
+        reason: "Prominent alumna (傑出校友)。" 
+    },
+    { 
+        id: 46, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"mutual", kk:"/ˈmjuʧuəl/", pos:"adj.", def:"相互的"},
+            {w:"intense", kk:"/ɪnˈtɛns/", pos:"adj.", def:"激烈的"},
+            {w:"disagreement", kk:"/ˌdɪsəˈgrimənt/", pos:"n.", def:"意見分歧"}
+        ],
+        context: { pre: "One session featured a(n) __45__ alumna who shared her experience mediating public disputes shaped by cultural misunderstandings and shifting norms.", target: "She encouraged students to __46__ mutual understanding during intense disagreements.", post: "In the end, Mira realized the challenge was never choosing perfect words, but choosing to keep the conversation going, even when it felt difficult." }, 
+        ops: {D:"strive for"}, 
+        trans: {pre:"一場會議邀請了一位傑出的校友...", target:"她鼓勵學生在激烈的意見分歧中，努力爭取相互理解。", post:"最後，Mira 意識到挑戰從來不是選擇完美的措辭，而是選擇讓對話繼續下去，即使這感覺很困難。"}, 
+        reason: "Strive for (努力爭取)。" 
+    },
+
+    // Passage B (Education)
+    { 
+        id: 47, type: "cloze", ans: "E", 
+        vocab: [
+            {w:"embark", kk:"/ɪmˈbɑrk/", pos:"v.", def:"著手；從事"},
+            {w:"reshape", kk:"/riˈʃeɪp/", pos:"v.", def:"重塑"},
+            {w:"assessment", kk:"/əˈsɛsmənt/", pos:"n.", def:"評估；評量"}
+        ],
+        context: { pre: "In recent years, education in the United States has changed in many ways.", target: "When the Every Student Succeeds Act replaced the older policy __47__ for more than a decade, many states embarked on reshaping their assessment systems.", post: "Besides traditional standardized tests, educators started looking for methods that are more __48__ and suitable for different types of learners." }, 
+        ops: {E:"in effect"}, 
+        trans: {pre:"近年來，美國的教育在許多方面發生了變化。", target:"當《讓每個學生成功法案》取代了實施十多年的舊政策時，許多州開始重塑其評估系統。", post:"除了傳統的標準化測驗，教育者開始尋找更具包容性且適合不同類型學習者的方法。"}, 
+        reason: "Policy in effect (實施中的政策)。" 
+    },
+    { 
+        id: 48, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"standardized", kk:"/ˈstændərˌdaɪzd/", pos:"adj.", def:"標準化的"},
+            {w:"adopt", kk:"/əˈdɑpt/", pos:"v.", def:"採用"},
+            {w:"adaptive", kk:"/əˈdæptɪv/", pos:"adj.", def:"適應的；可調整的"}
+        ],
+        context: { pre: "When the Every Student Succeeds Act replaced the older policy __47__ for more than a decade, many states embarked on reshaping their assessment systems.", target: "Besides traditional standardized tests, educators started looking for methods that are more __48__ and suitable for different types of learners.", post: "For instance, computer-adaptive tests were adopted." }, 
+        ops: {B:"inclusive"}, 
+        trans: {pre:"當《讓每個學生成功法案》取代了實施十多年的舊政策時...", target:"除了傳統的標準化測驗，教育者開始尋找更具包容性且適合不同類型學習者的方法。", post:"例如，採用了電腦適性測驗。"}, 
+        reason: "More inclusive (更具包容性)。" 
+    },
+    { 
+        id: 49, type: "cloze", ans: "AC", 
+        vocab: [
+            {w:"automatically", kk:"/ˌɔtəˈmætɪkli/", pos:"adv.", def:"自動地"},
+            {w:"strength", kk:"/strɛŋkθ/", pos:"n.", def:"長處；優點"},
+            {w:"weakness", kk:"/ˈwiknəs/", pos:"n.", def:"弱點"}
+        ],
+        context: { pre: "For instance, computer-adaptive tests were adopted.", target: "With questions adjusted automatically based on students' performance, the system produces more __49__ results that help teachers to understand each student's strengths and weaknesses.", post: "In addition to these changes, states are now adding new subjects to their assessments." }, 
+        ops: {AC:"comprehensible"}, 
+        trans: {pre:"例如，採用了電腦適性測驗。", target:"隨著題目根據學生的表現自動調整，系統產生更容易理解的結果，幫助教師了解每個學生的優缺點。", post:"除了這些改變，各州現在也在評估中加入新科目。"}, 
+        reason: "Comprehensible results (可理解的結果)。" 
+    },
+    { 
+        id: 50, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"policymaker", kk:"/ˈpɑləsiˌmeɪkər/", pos:"n.", def:"決策者"},
+            {w:"additional", kk:"/əˈdɪʃənəl/", pos:"adj.", def:"額外的"},
+            {w:"combine", kk:"/kəmˈbaɪn/", pos:"v.", def:"結合"}
+        ],
+        context: { pre: "In addition to these changes, states are now adding new subjects to their assessments.", target: "Math and reading have long been part of K-12 testing, but policymakers now __50__ including additional subjects, such as social studies and economics.", post: "A few states even combine subjects so that the tasks __51__ real-life scenarios where skills are connected." }, 
+        ops: {C:"advocate"}, 
+        trans: {pre:"除了這些改變，各州現在也在評估中加入新科目。", target:"數學和閱讀長期以來一直是 K-12 測驗的一部分，但決策者現在提倡納入額外科目，如社會研究和經濟學。", post:"少數州甚至結合科目，以便任務能對應到技能相互關聯的現實生活場景。"}, 
+        reason: "Advocate including (提倡包含)。" 
+    },
+    { 
+        id: 51, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"scenario", kk:"/sɪˈnɛrioʊ/", pos:"n.", def:"場景；情境"},
+            {w:"emphasize", kk:"/ˈɛmfəˌsaɪz/", pos:"v.", def:"強調"},
+            {w:"connect", kk:"/kəˈnɛkt/", pos:"v.", def:"連結"}
+        ],
+        context: { pre: "Math and reading have long been part of K-12 testing, but policymakers now __50__ including additional subjects, such as social studies and economics.", target: "A few states even combine subjects so that the tasks __51__ real-life scenarios where skills are connected.", post: "Moreover, educators emphasize the importance of the learning process itself." }, 
+        ops: {A:"correspond to"}, 
+        trans: {pre:"...決策者現在提倡納入額外科目...", target:"少數州甚至結合科目，以便任務能對應到技能相互關聯的現實生活場景。", post:"此外，教育者強調學習過程本身的重要性。"}, 
+        reason: "Correspond to (對應、符合)。" 
+    },
+    { 
+        id: 52, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"portfolio", kk:"/pɔrtˈfoʊliˌoʊ/", pos:"n.", def:"學習歷程檔案；作品集"},
+            {w:"support", kk:"/səˈpɔrt/", pos:"v.", def:"支持"},
+            {w:"track", kk:"/træk/", pos:"v.", def:"追蹤"}
+        ],
+        context: { pre: "Moreover, educators emphasize the importance of the learning process itself.", target: "They believe that having students keep their learning portfolios has great __52__ since it supports both teaching and learning.", post: "Instead of waiting for a big test at the end of the school year, portfolios serve as strong __53__ for teachers to track students' learning progress at different stages." }, 
+        ops: {D:"merits"}, 
+        trans: {pre:"此外，教育者強調學習過程本身的重要性。", target:"他們相信讓學生保留學習歷程檔案有很大的優點，因為它同時支持教學與學習。", post:"檔案不需等到學年結束的大考，而是作為教師追蹤學生不同階段學習進度的強力參考。"}, 
+        reason: "Has great merits (有很大優點)。" 
+    },
+    { 
+        id: 53, type: "cloze", ans: "AD", 
+        vocab: [
+            {w:"progress", kk:"/ˈprɑgrɛs/", pos:"n.", def:"進步；進展"},
+            {w:"stage", kk:"/steɪʤ/", pos:"n.", def:"階段"},
+            {w:"approach", kk:"/əˈproʊʧ/", pos:"n.", def:"方法"}
+        ],
+        context: { pre: "They believe that having students keep their learning portfolios has great __52__ since it supports both teaching and learning.", target: "Instead of waiting for a big test at the end of the school year, portfolios serve as strong __53__ for teachers to track students' learning progress at different stages.", post: "This approach also gives students a chance to __54__ their own learning." }, 
+        ops: {AD:"references"}, 
+        trans: {pre:"他們相信讓學生保留學習歷程檔案有很大的優點...", target:"檔案不需等到學年結束的大考，而是作為教師追蹤學生不同階段學習進度的強力參考。", post:"這種方法也給學生機會反思自己的學習。"}, 
+        reason: "Serve as references (作為參考)。" 
+    },
+    { 
+        id: 54, type: "cloze", ans: "AB", 
+        vocab: [
+            {w:"strengthen", kk:"/ˈstrɛŋθən/", pos:"v.", def:"加強"},
+            {w:"flexible", kk:"/ˈflɛksəbəl/", pos:"adj.", def:"靈活的"},
+            {w:"diverse", kk:"/dɪˈvɜrs/", pos:"adj.", def:"多樣的"}
+        ],
+        context: { pre: "Instead of waiting for a big test at the end of the school year, portfolios serve as strong __53__ for teachers to track students' learning progress at different stages.", target: "This approach also gives students a chance to __54__ their own learning.", post: "To further strengthen the system, many states are exploring flexible portfolio assessment models that are less __55__ and better suited for diverse learners." }, 
+        ops: {AB:"reflect on"}, 
+        trans: {pre:"...檔案作為教師追蹤學生不同階段學習進度的強力參考。", target:"這種方法也給學生機會反思自己的學習。", post:"為了進一步加強系統，許多州正在探索靈活的檔案評估模式，這些模式較不僵化且更適合多樣化的學習者。"}, 
+        reason: "Reflect on (反思)。" 
+    },
+    { 
+        id: 55, type: "cloze", ans: "BC", 
+        vocab: [
+            {w:"collaborative", kk:"/kəˈlæbəˌreɪtɪv/", pos:"adj.", def:"協作的"},
+            {w:"accurately", kk:"/ˈækjərətli/", pos:"adv.", def:"準確地"},
+            {w:"capture", kk:"/ˈkæpʧər/", pos:"v.", def:"捕捉"}
+        ],
+        context: { pre: "This approach also gives students a chance to __54__ their own learning.", target: "To further strengthen the system, many states are exploring flexible portfolio assessment models that are less __55__ and better suited for diverse learners.", post: "These models may include project-based tasks, collaborative activities, or digital performance assessments that more accurately capture how students apply knowledge in real-world situations." }, 
+        ops: {BC:"rigid"}, 
+        trans: {pre:"這種方法也給學生機會反思自己的學習。", target:"為了進一步加強系統，許多州正在探索靈活的檔案評估模式，這些模式較不僵化且更適合多樣化的學習者。", post:"這些模式可能包括專案式任務、協作活動或數位表現評估，更能準確捕捉學生如何在現實情況中應用知識。"}, 
+        reason: "Less rigid (較不僵化)。" 
+    },
+    { 
+        id: 56, type: "cloze", ans: "AE", 
+        vocab: [
+            {w:"academic", kk:"/ˌækəˈdɛmɪk/", pos:"adj.", def:"學術的"},
+            {w:"growth", kk:"/groʊθ/", pos:"n.", def:"成長"},
+            {w:"style", kk:"/staɪl/", pos:"n.", def:"風格"}
+        ],
+        context: { pre: "These models may include project-based tasks, collaborative activities, or digital performance assessments that more accurately capture how students apply knowledge in real-world situations.", target: "It is hoped that such designs will __56__ fair opportunities for students with different learning styles and support long-term academic growth.", post: "" }, 
+        ops: {AE:"ensure"}, 
+        trans: {pre:"這些模式可能包括專案式任務...捕捉學生如何在現實情況中應用知識。", target:"希望能藉由這樣的設計確保不同學習風格的學生有公平的機會，並支持長期的學術成長。", post:""}, 
+        reason: "Ensure opportunities (確保機會)。" 
+    },
+
+    // Passage C (Imposter Syndrome)
+    { 
+        id: 57, type: "cloze", ans: "AD", 
+        vocab: [
+            {w:"recur", kk:"/rɪˈkɜr/", pos:"v.", def:"復發；重現"},
+            {w:"downplay", kk:"/ˈdaʊnˌpleɪ/", pos:"v.", def:"貶低；輕視"},
+            {w:"accomplishment", kk:"/əˈkɑmplɪʃmənt/", pos:"n.", def:"成就"},
+            {w:"fraud", kk:"/frɔd/", pos:"n.", def:"騙子；欺詐"}
+        ],
+        context: { pre: "\"What if others eventually discover I'm not as capable as they believe?\"", target: "If such thoughts recur, you may be __57__ to imposter syndrome—a pattern in which individuals downplay their accomplishments and fear being exposed as frauds despite clear evidence of success.", post: "This persistent self-doubt, often __58__ the belief that achievements come from external factors rather than personal effort, can create anxiety and hesitation whenever new opportunities arise." }, 
+        ops: {AD:"subject"}, 
+        trans: {pre:"「如果別人最終發現我並不如他們想像的那麼有能力怎麼辦？」", target:"如果這類想法反覆出現，你可能易患有冒名頂替症候群——這是一種個人貶低自身成就，並在有明顯成功證據下仍害怕被揭穿為騙子的模式。", post:"這種持續的自我懷疑，通常伴隨著成就來自外在因素而非個人努力的信念，會在面對新機會時造成焦慮與猶豫。"}, 
+        reason: "Be subject to (易受...影響/罹患)。" 
+    },
+    { 
+        id: 58, type: "cloze", ans: "E", 
+        vocab: [
+            {w:"persistent", kk:"/pərˈsɪstənt/", pos:"adj.", def:"持續的"},
+            {w:"external", kk:"/ɪkˈstɜrnəl/", pos:"adj.", def:"外在的"},
+            {w:"hesitation", kk:"/ˌhɛzəˈteɪʃən/", pos:"n.", def:"猶豫"}
+        ],
+        context: { pre: "If such thoughts recur, you may be __57__ to imposter syndrome...", target: "This persistent self-doubt, often __58__ the belief that achievements come from external factors rather than personal effort, can create anxiety and hesitation whenever new opportunities arise.", post: "Multiple influences can shape the development of imposter syndrome." }, 
+        ops: {E:"coupled with"}, 
+        trans: {pre:"...你可能易患有冒名頂替症候群...", target:"這種持續的自我懷疑，通常伴隨著成就來自外在因素而非個人努力的信念，會在面對新機會時造成焦慮與猶豫。", post:"多種因素可能形塑冒名頂替症候群的發展。"}, 
+        reason: "Coupled with (伴隨著/加上)。" 
+    },
+    { 
+        id: 59, type: "cloze", ans: "AC", 
+        vocab: [
+            {w:"dynamic", kk:"/daɪˈnæmɪk/", pos:"n.", def:"動態；互動"},
+            {w:"influence", kk:"/ˈɪnfluəns/", pos:"n.", def:"影響"},
+            {w:"praiseful", kk:"/ˈpreɪzfəl/", pos:"adj.", def:"讚美的"}
+        ],
+        context: { pre: "Multiple influences can shape the development of imposter syndrome.", target: "Early family dynamics often __59__ a significant influence.", post: "Children raised by overly critical or excessively praiseful parents may internalize a(n) __60__ fear of disappointing others." }, 
+        ops: {AC:"exert"}, 
+        trans: {pre:"多種因素可能形塑冒名頂替症候群的發展。", target:"早期家庭動態通常會施加重大影響。", post:"在過度批評或過度讚美父母膝下長大的孩子，可能內化一種長期的對讓他人失望的恐懼。"}, 
+        reason: "Exert influence (施加影響)。" 
+    },
+    { 
+        id: 60, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"internalize", kk:"/ɪnˈtɜrnəˌlaɪz/", pos:"v.", def:"內化"},
+            {w:"societal", kk:"/səˈsaɪətəl/", pos:"adj.", def:"社會的"},
+            {w:"disappoint", kk:"/ˌdɪsəˈpɔɪnt/", pos:"v.", def:"使...失望"}
+        ],
+        context: { pre: "Early family dynamics often __59__ a significant influence.", target: "Children raised by overly critical or excessively praiseful parents may internalize a(n) __60__ fear of disappointing others.", post: "As they grow older, societal expectations and cultural stereotypes may intensify these insecurities, especially in environments __61__ competition and performance." }, 
+        ops: {C:"chronic"}, 
+        trans: {pre:"早期家庭動態通常會施加重大影響。", target:"在過度批評或過度讚美父母膝下長大的孩子，可能內化一種長期的對讓他人失望的恐懼。", post:"隨著年齡增長，社會期望和文化刻板印象可能會加劇這些不安全感，特別是在以競爭和表現為導向的環境中。"}, 
+        reason: "Chronic fear (長期的恐懼)。" 
+    },
+    { 
+        id: 61, type: "cloze", ans: "BC", 
+        vocab: [
+            {w:"stereotype", kk:"/ˈstɛriəˌtaɪp/", pos:"n.", def:"刻板印象"},
+            {w:"intensify", kk:"/ɪnˈtɛnsəˌfaɪ/", pos:"v.", def:"加劇"},
+            {w:"insecurity", kk:"/ˌɪnsɪˈkjʊrəti/", pos:"n.", def:"不安全感"}
+        ],
+        context: { pre: "Children raised by overly critical or excessively praiseful parents may internalize a(n) __60__ fear of disappointing others.", target: "As they grow older, societal expectations and cultural stereotypes may intensify these insecurities, especially in environments __61__ competition and performance.", post: "These pressures frequently interact with perfectionistic tendencies, leaving individuals more susceptible to harsh self-judgment." }, 
+        ops: {BC:"oriented toward"}, 
+        trans: {pre:"...孩子可能內化一種長期的對讓他人失望的恐懼。", target:"隨著年齡增長，社會期望和文化刻板印象可能會加劇這些不安全感，特別是在以競爭和表現為導向的環境中。", post:"這些壓力經常與完美主義傾向相互作用，使個人更容易受到嚴厲的自我批判。"}, 
+        reason: "Oriented toward (以...為導向)。" 
+    },
+    { 
+        id: 62, type: "cloze", ans: "D", 
+        vocab: [
+            {w:"perfectionistic", kk:"/pərˌfɛkʃəˈnɪstɪk/", pos:"adj.", def:"完美主義的"},
+            {w:"susceptible", kk:"/səˈsɛptəbəl/", pos:"adj.", def:"易受影響的"},
+            {w:"unrealistic", kk:"/ˌʌnriəˈlɪstɪk/", pos:"adj.", def:"不切實際的"}
+        ],
+        context: { pre: "These pressures frequently interact with perfectionistic tendencies, leaving individuals more susceptible to harsh self-judgment.", target: "When people set unrealistic standards for themselves, they may become prone to feelings of __62__ and view their accomplishments as mere coincidence.", post: "Research shows that nearly 70% of people encounter imposter-like feelings at some point." }, 
+        ops: {D:"inadequacy"}, 
+        trans: {pre:"這些壓力經常與完美主義傾向相互作用，使個人更容易受到嚴厲的自我批判。", target:"當人們為自己設定不切實際的標準時，他們可能容易產生不勝任的感覺，並將自己的成就視為單純的巧合。", post:"研究顯示，近 70% 的人在某個時間點會遇到類似冒名頂替的感覺。"}, 
+        reason: "Feelings of inadequacy (不勝任感)。" 
+    },
+    { 
+        id: 63, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"encounter", kk:"/ɪnˈkaʊntər/", pos:"v.", def:"遭遇；遇到"},
+            {w:"struggle", kk:"/ˈstrʌgəl/", pos:"n.", def:"掙扎；奮鬥"},
+            {w:"dialogue", kk:"/ˈdaɪəˌlɔg/", pos:"n.", def:"對話"}
+        ],
+        context: { pre: "Research shows that nearly 70% of people encounter imposter-like feelings at some point.", target: "In recent years, discussions about this issue have gained __63__ online, bringing greater attention to these emotional struggles and encouraging more open dialogue.", post: "Addressing imposter syndrome involves multiple __64__ to foster healthier thinking patterns." }, 
+        ops: {A:"momentum"}, 
+        trans: {pre:"研究顯示，近 70% 的人在某個時間點會遇到類似冒名頂替的感覺。", target:"近年來，關於此議題的討論在網路上獲得了聲勢，讓人們更關注這些情緒掙扎並鼓勵更開放的對話。", post:"解決冒名頂替症候群涉及多種方法，以培養更健康的思考模式。"}, 
+        reason: "Gain momentum (獲得動能/聲勢)。" 
+    },
+    { 
+        id: 64, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"address", kk:"/əˈdrɛs/", pos:"v.", def:"處理"},
+            {w:"foster", kk:"/ˈfɔstər/", pos:"v.", def:"培養；促進"},
+            {w:"pattern", kk:"/ˈpætərn/", pos:"n.", def:"模式"}
+        ],
+        context: { pre: "In recent years, discussions about this issue have gained __63__ online, bringing greater attention to these emotional struggles and encouraging more open dialogue.", target: "Addressing imposter syndrome involves multiple __64__ to foster healthier thinking patterns.", post: "Begin by acknowledging moments of doubt and seeking guidance from trusted __65__ or friends who can offer reassurance." }, 
+        ops: {B:"approaches"}, 
+        trans: {pre:"近年來，關於此議題的討論在網路上獲得了聲勢...", target:"解決冒名頂替症候群涉及多種方法，以培養更健康的思考模式。", post:"首先承認懷疑的時刻，並尋求值得信賴的導師或朋友的引導，他們可以提供安慰。"}, 
+        reason: "Multiple approaches (多種方法)。" 
+    },
+    { 
+        id: 65, type: "cloze", ans: "AE", 
+        vocab: [
+            {w:"acknowledge", kk:"/ækˈnɑlɪʤ/", pos:"v.", def:"承認"},
+            {w:"guidance", kk:"/ˈgaɪdəns/", pos:"n.", def:"引導"},
+            {w:"reassurance", kk:"/ˌriəˈʃʊrəns/", pos:"n.", def:"安慰；保證"}
+        ],
+        context: { pre: "Addressing imposter syndrome involves multiple __64__ to foster healthier thinking patterns.", target: "Begin by acknowledging moments of doubt and seeking guidance from trusted __65__ or friends who can offer reassurance.", post: "Celebrate achievable goals and keep track of positive feedback to strengthen confidence." }, 
+        ops: {AE:"mentors"}, 
+        trans: {pre:"解決冒名頂替症候群涉及多種方法...", target:"首先承認懷疑的時刻，並尋求值得信賴的導師或朋友的引導，他們可以提供安慰。", post:"慶祝可達成的目標並記錄正向回饋以增強信心。"}, 
+        reason: "Trusted mentors (信賴的導師)。" 
+    },
+    { 
+        id: 66, type: "cloze", ans: "AB", 
+        vocab: [
+            {w:"grip", kk:"/grɪp/", pos:"n.", def:"緊握；控制"},
+            {w:"flawless", kk:"/ˈflɔləs/", pos:"adj.", def:"完美無瑕的"},
+            {w:"perception", kk:"/pərˈsɛpʃən/", pos:"n.", def:"知覺；觀念"}
+        ],
+        context: { pre: "Finally, loosen the grip of perfectionism by valuing steady progress over flawless performance and viewing mistakes as opportunities for growth.", target: "Imposter syndrome is common, but it does not have to __66__ your development.", post: "By recognizing these patterns and reshaping your self-perception, you can prevent it from holding you back." }, 
+        ops: {AB:"hinder"}, 
+        trans: {pre:"最後，透過重視穩定的進步而非完美的表現，並將錯誤視為成長機會，來放鬆完美主義的控制。", target:"冒名頂替症候群很常見，但不一定要阻礙你的發展。", post:"藉由辨識這些模式並重塑自我認知，你可以防止它拖住你的腳步。"}, 
+        reason: "Hinder development (阻礙發展)。" 
+    },
+
+    // --- IV. Discourse ---
+    { 
+        id: 67, type: "cloze", ans: "C", 
+        vocab: [
+            {w:"paranoid", kk:"/ˈpærəˌnɔɪd/", pos:"adj.", def:"偏執的；多疑的"},
+            {w:"adjective", kk:"/ˈæʤɪktɪv/", pos:"n.", def:"形容詞"},
+            {w:"illusion", kk:"/ɪˈluʒən/", pos:"n.", def:"錯覺；幻覺"}
+        ],
+        context: { pre: "Notably, it marks only the second time the dictionary has chosen an adjective for this honor—the first being paranoid in 2016.", target: "__67__ (This choice reflects a societal shift toward describing inner experiences shaped by the external world.)", post: "Originally introduced in 1956 by sociologists Donald Horton and Richard Wohl, the concept of parasocial relationships described the illusion of intimacy television viewers felt with on-screen personalities." }, 
+        ops: {C:"This choice reflects a societal shift..."}, 
+        trans: {pre:"值得注意的是，這僅是字典第二次選擇形容詞作為此榮譽——第一次是2016年的「偏執」。", target:"這個選擇反映了社會轉向描述由外在世界形塑的內在經驗。", post:"「準社交關係」的概念最早由社會學家在1956年提出，描述電視觀眾對螢幕人物感覺到的親密錯覺。"}, 
+        reason: "前文提到 Dictionary 選字，後文介紹該字的起源。選項 (C) This choice... 承接上文的 Word of the Year。" 
+    },
+    { 
+        id: 68, type: "cloze", ans: "A", 
+        vocab: [
+            {w:"parasocial", kk:"/ˌpærəˈsoʊʃəl/", pos:"adj.", def:"準社交的；擬社會的"},
+            {w:"intimacy", kk:"/ˈɪntəməsi/", pos:"n.", def:"親密"},
+            {w:"collapse", kk:"/kəˈlæps/", pos:"v.", def:"瓦解；崩塌"}
+        ],
+        context: { pre: "For decades, this phenomenon remained within the one-way structure of mass media, keeping a clear distance between star and audience.", target: "__68__ (Digital platforms like social media, however, have collapsed this distance.)", post: "Fans now feel personal access to celebrities and often develop increasingly intense connections." }, 
+        ops: {A:"Digital platforms like social media, however, have collapsed this distance."}, 
+        trans: {pre:"幾十年來，這種現象停留在像大眾媒體這樣的單向結構中，在明星與觀眾之間保持明顯的距離。", target:"然而，像社群媒體這樣的數位平台已經打破了這個距離。", post:"粉絲現在感覺可以親自接觸名人，並經常發展出日益強烈的連結。"}, 
+        reason: "前文說有距離 (distance)，後文說粉絲感覺可以接觸 (access)。(A) 的 collapsed this distance 為完美轉折。" 
+    },
+    { 
+        id: 69, type: "cloze", ans: "B", 
+        vocab: [
+            {w:"confidant", kk:"/ˈkɑnfəˌdænt/", pos:"n.", def:"知己；密友"},
+            {w:"therapist", kk:"/ˈθɛrəpɪst/", pos:"n.", def:"治療師"},
+            {w:"reliance", kk:"/rɪˈlaɪəns/", pos:"n.", def:"依賴"}
+        ],
+        context: { pre: "Many people now treat AI chatbots, such as ChatGPT, as friends, confidants, or even informal therapists.", target: "__69__ (The boundary between simple interaction and genuine emotional reliance is increasingly unclear.)", post: "Psychologically, these relationships are rooted in human biology." }, 
+        ops: {B:"The boundary between simple interaction and genuine emotional reliance is increasingly unclear."}, 
+        trans: {pre:"許多人現在將 AI 聊天機器人（如 ChatGPT）視為朋友、知己，甚至是其非正式的治療師。", target:"單純互動與真實情感依賴之間的界線越來越模糊。", post:"從心理學角度來看，這些關係根植於人類生物學。"}, 
+        reason: "前文提到將 AI 視為朋友，(B) 選項總結這種現象造成的界線模糊。" 
+    },
+    { 
+        id: 70, type: "cloze", ans: "E", 
+        vocab: [
+            {w:"psychologically", kk:"/ˌsaɪkəˈlɑʤɪkli/", pos:"adv.", def:"心理上地"},
+            {w:"illusory", kk:"/ɪˈlusəri/", pos:"adj.", def:"虛幻的"},
+            {w:"bond", kk:"/bɑnd/", pos:"n.", def:"連結；紐帶"}
+        ],
+        context: { pre: "Psychologically, these relationships are rooted in human biology.", target: "__70__ (As Schnall explains, humans are \"social creatures\" who are wired to seek connections, even illusory ones.)", post: "While parasocial bonds can provide enjoyment or comfort, they also carry risks." }, 
+        ops: {E:"As Schnall explains, humans are..."}, 
+        trans: {pre:"從心理學角度來看，這些關係根植於人類生物學。", target:"正如 Schnall 解釋的，人類是「社會生物」，天生尋求連結，即使是虛幻的連結。", post:"雖然準社交關係可以提供樂趣或安慰，但也帶來風險。"}, 
+        reason: "前文提到 human biology，(E) 選項進一步解釋人類天性 (social creatures)。" 
+    },
+
+    // --- V. Reading ---
+    { id: 71, type: "single", ans: "C", q: "Which statement best summarizes the main idea of paragraph 4?", ops: {A:"Podcast interviews are better...", B:"Ideas are popular simply because accessible...", C:"Ravikant's influence derives from his widely available delivery and non-dogmatic content.", D:"Rational optimism is most important..."}, trans: "第四段大意：Ravikant 的影響力來自於他廣泛可得的傳播方式與非教條式的內容。", reason: "第四段提到他透過 tweetstorms/podcasts (widely available) 且不視為 dogma (non-dogmatic)。" },
+    { id: 72, type: "single", ans: "B", q: "What can be inferred about the 'if-then' model of happiness?", ops: {A:"Childish way...", B:"It relies on external events to determine one's internal state.", C:"Focused on financial...", D:"Reliable path..."}, trans: "關於「若...則...」幸福模式可推知什麼？它依賴外在事件來決定內在狀態。", reason: "文中提到 'if-then' 意指外在條件決定內在快樂。" },
+    { id: 73, type: "single", ans: "C", q: "The passage explains who Naval is, what he teaches, and how he teaches. What effect does this structure achieve?", ops: {A:"Prioritizes business...", B:"Functions as biography...", C:"It defines his identity by his ideas and shows why he is influential.", D:"Critique of traditional..."}, trans: "這種結構有何效果？它透過他的思想來定義他的身份，並顯示他為何有影響力。", reason: "文章結構層層遞進，建構出其影響力的全貌。" },
+    { id: 74, type: "single", ans: "D", q: "Nicole is stuck in traffic and feeling very angry. How would she apply Ravikant's philosophy?", ops: {A:"Honk horn...", B:"Focus on if-then...", C:"Blame city planning...", D:"Accept that she is in traffic and focus on her breathing, recognizing the anger is a choice."}, trans: "Nicole 塞車很生氣。如何應用 Ravikant 的哲學？接受塞車事實並專注呼吸，體認到憤怒是一種選擇。", reason: "Ravikant 主張 happiness is achieved by accepting reality as it is (接受現實)。" },
+
+    // --- VI. Mixed ---
+    { id: 75, type: "single", ans: "B", q: "The author mentions the program Monster Mandarin primarily to:", ops: {A:"Criticize...", B:"Give a real example of how harsh the challenges of Mandarin learning can be.", C:"Explain patience...", D:"Suggest students..."}, trans: "作者提到 Monster Mandarin 節目主要是為了：舉一個真實例子說明學習中文的挑戰有多艱鉅。", reason: "文中說 vividlly illustrates these obstacles (生動地說明了這些障礙)。" },
+    { id: 76, type: "multi", ans: ["A", "C", "D"], q: "(複選) appropriate approaches to teach Mandarin to foreigners:", ops: {A:"Explain tones differ in formal vs everyday", B:"Modify tones to fit...", C:"Train students to recognize words even when tones are spoken quickly or softly", D:"Design listening drills to distinguish different tones", E:"Workshops teaching pitch change"}, trans: "適合的教學法：(A)解釋語氣差異 (C)訓練辨識快讀/輕聲時的字 (D)設計聽力練習辨別聲調。", reason: "文章提到真實對話中聲調會模糊，需針對這些困難點教學。" },
+    { id: 77, type: "single", ans: "B", q: "Based on the 'literacy plateau', which student is most likely to experience it?", ops: {A:"Knows 2000 chars...", B:"Speaks and listens fluently... but struggles to read because character recognition lags behind oral skills.", C:"Forgets characters...", D:"Reads textbooks accurately..."}, trans: "誰最可能遇到「識字高原期」？(B) 聽說流利但閱讀困難，認字跟不上口語能力。", reason: "識字高原期指說流利但功能性文盲。" },
+    { id: 78, type: "text", ans: "Sentences 4, 5", q: "Identify what Ariana struggled with based on the dialogue. Select 2 sentences from the reading.", trans: "Ariana 誤解了 '吃醋' (jealousy) 為真的喝醋，以及 '雨過天晴' (things clear up) 為真的下雨。", reason: "Sentence 4 shows her misunderstanding the vinegar metaphor by offering it as a gift. Sentence 5 shows her ignorance of the cultural taboo regarding umbrellas (homophone for separation)." },
+
+    // --- VII. Translation ---
+    { id: 79, type: "text", ans: "Many teenagers are addicted to short videos without realizing that such rapid stimulation may disrupt their brain development.", q: "許多青少年沉迷短影音,沒有意識到這種快速刺激會干擾他們的大腦發育。", trans: "許多青少年沉迷短影音,沒有意識到這種快速刺激會干擾他們的大腦發育。", reason: "Addicted to (沉迷), disrupt/interfere with (干擾)。" },
+    { id: 80, type: "text", ans: "Experts warn that this habit can seriously weaken their concentration and self-control, which in turn affects their daily lives.", q: "專家警告這樣的習慣會嚴重削弱他們的專注力與自我控制能力,進而影響日常生活。", trans: "專家警告這樣的習慣會嚴重削弱他們的專注力與自我控制能力,進而影響日常生活。", reason: "Weaken concentration (削弱專注力), in turn (進而)。" }
+];
+
+// ==========================================
+// CORE FUNCTIONS
+// ==========================================
+
+let sessionCount = 0;
+const contentArea = document.getElementById('contentArea');
+const sessionDisplay = document.getElementById('sessionCount');
+
+function updateSession() {
+    sessionCount++;
+    sessionDisplay.innerText = sessionCount;
+}
+
+function cleanView() {
+    contentArea.innerHTML = `
+        <div class="text-center text-gray-500 mt-20 animate-fade-in">
+            <h2 class="text-2xl font-light mb-4">畫面已清除</h2>
+            <p class="text-sm">請輸入題號或點擊按鈕</p>
+        </div>
+    `;
+    updateSession();
+}
+
+function handleEnter(e) {
+    if (e.key === 'Enter') queryOne();
+}
+
+function getCardHTML(item) {
+    let content = "";
+    
+    // Header Part
+    content += `<div class="bg-white rounded-lg shadow-lg p-6 mb-6 card border-t-4 border-blue-500">`;
+    content += `<div class="flex justify-between items-start mb-4">`;
+    content += `<span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Q${item.id}</span>`;
+    content += `<span class="text-gray-400 text-xs">Type: ${item.type.toUpperCase()}</span>`;
+    content += `</div>`;
+
+    // Question Body
+    if (item.type === 'cloze') {
+        // Contextual Display
+        content += `<div class="mb-4 space-y-3">`;
+        
+        // Pre Sentence
+        if(item.context.pre) {
+            content += `<div class="text-gray-500 text-sm border-l-2 border-gray-300 pl-3">`;
+            content += `<span class="ctx-label">Previous</span>`;
+            content += `${item.context.pre}</div>`;
+        }
+
+        // Target Sentence
+        content += `<div class="text-gray-800 text-lg font-medium bg-blue-50 p-4 rounded leading-relaxed shadow-sm">`;
+        content += `<span class="ctx-label text-blue-400">Target</span>`;
+        content += `${item.context.target.replace(/__\d+__/g, `<span class="cloze-slot">__${item.id}__</span>`)}`;
+        content += `</div>`;
+        
+        // Post Sentence
+        if(item.context.post) {
+            content += `<div class="text-gray-500 text-sm border-l-2 border-gray-300 pl-3">`;
+            content += `<span class="ctx-label">Following</span>`;
+            content += `${item.context.post}</div>`;
+        }
+        content += `</div>`;
+        
+        // Vocabulary Table (NEW FEATURE)
+        if (item.vocab && item.vocab.length > 0) {
+            content += `<div class="mb-4 border border-indigo-100 rounded bg-indigo-50/30 overflow-hidden">`;
+            content += `<div class="bg-indigo-100 px-4 py-2 text-xs font-bold text-indigo-700 uppercase tracking-wider flex items-center">`;
+            content += `<span class="mr-2">📚</span>重點單字 (Vocabulary)`;
+            content += `</div>`;
+            content += `<div class="p-3">`;
+            content += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
+            item.vocab.forEach(v => {
+                content += `<div class="flex items-center text-sm border-b border-gray-200 pb-1 last:border-0 sm:border-0">`;
+                content += `<span class="font-bold text-gray-800 w-24">${v.w}</span>`;
+                content += `<span class="font-mono text-xs text-gray-500 w-20">${v.kk}</span>`;
+                content += `<span class="italic text-gray-600 text-xs w-10">${v.pos}</span>`;
+                content += `<span class="text-gray-700 flex-1">${v.def}</span>`;
+                content += `</div>`;
+            });
+            content += `</div></div></div>`;
+        }
+
+        // Context Translation
+        content += `<div class="mb-6 p-4 bg-gray-50 rounded text-sm text-gray-700 border border-gray-100">`;
+        content += `<p class="mb-2 text-xs text-gray-400 font-bold uppercase tracking-wider">中文翻譯對照</p>`;
+        if(item.trans.pre) content += `<p class="mb-2 opacity-70"><span class="font-bold mr-2">前：</span>${item.trans.pre}</p>`;
+        content += `<p class="mb-2 font-medium text-blue-900 bg-blue-100/50 p-1 rounded"><span class="font-bold mr-2">中：</span>${item.trans.target}</p>`;
+        if(item.trans.post) content += `<p class="opacity-70"><span class="font-bold mr-2">後：</span>${item.trans.post}</p>`;
+        content += `</div>`;
+    } else {
+        // Single/Text/Multi Display
+        content += `<h3 class="text-lg font-medium text-gray-800 mb-2 leading-relaxed">${item.q}</h3>`;
+        content += `<p class="text-gray-600 mb-6 text-sm bg-gray-50 p-3 rounded">${item.trans}</p>`;
+    }
+
+    // Options Area
+    if (item.ops) {
+        content += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">`;
+        for (const [key, val] of Object.entries(item.ops)) {
+            let isCorrect = false;
+            if (Array.isArray(item.ans)) {
+                isCorrect = item.ans.includes(key);
+            } else {
+                isCorrect = key === item.ans;
+            }
+            
+            const styleClass = isCorrect ? "correct-opt" : "wrong-opt bg-gray-50 hover:bg-gray-100";
+            const icon = isCorrect ? "✅" : "❌";
+            
+            content += `<div class="p-3 rounded border ${styleClass} flex items-center">`;
+            content += `<span class="font-bold w-8 shrink-0">${key}.</span>`;
+            content += `<span class="flex-grow">${val}</span>`;
+            content += `<span>${icon}</span>`;
+            content += `</div>`;
+        }
+        content += `</div>`;
+    } else {
+        // Text Answer
+        content += `<div class="mb-6">`;
+        content += `<p class="font-bold text-green-700 mb-1">參考答案：</p>`;
+        content += `<div class="p-3 bg-green-50 border border-green-200 rounded text-green-900">${item.ans}</div>`;
+        content += `</div>`;
+    }
+
+    // Reasoning
+    content += `<div class="border-t pt-4">`;
+    content += `<h4 class="text-sm font-bold text-gray-500 mb-1">💡 解析 / 關鍵字：</h4>`;
+    content += `<p class="text-gray-700 text-sm leading-relaxed">${item.reason}</p>`;
+    content += `</div>`;
+
+    content += `</div>`;
+    return content;
+}
+
+function queryOne() {
+    const qVal = document.getElementById('qInput').value;
+    if (!qVal) return;
+    
+    const item = examData.find(d => d.id == qVal);
+    updateSession();
+    
+    if (item) {
+        contentArea.innerHTML = getCardHTML(item);
+    } else {
+        contentArea.innerHTML = `<div class="text-center text-red-500 mt-10 p-4 bg-red-50 rounded">❌ 找不到題號 ${qVal} (範圍 1-80)</div>`;
+    }
+}
+
+function renderAllAnswers() {
+    updateSession();
+    let html = `<div class="bg-white p-6 rounded shadow-lg"><h2 class="text-xl font-bold mb-4 border-b pb-2">快速對答表</h2><div class="grid grid-cols-5 sm:grid-cols-10 gap-2">`;
+    
+    examData.forEach(item => {
+        let ansDisplay = Array.isArray(item.ans) ? item.ans.join('') : item.ans;
+        // Check if answer is long text
+        if (ansDisplay.length > 5) ansDisplay = "詳解";
+        
+        html += `<div class="flex flex-col items-center p-2 border rounded hover:bg-blue-50 cursor-pointer transition" onclick="document.getElementById('qInput').value=${item.id}; queryOne();">`;
+        html += `<span class="text-xs text-gray-400 mb-1">${item.id}</span>`;
+        html += `<span class="font-bold text-blue-600 ${ansDisplay === '詳解' ? 'text-xs' : 'text-lg'}">${ansDisplay}</span>`;
+        html += `</div>`;
+    });
+    
+    html += `</div></div>`;
+    contentArea.innerHTML = html;
+}
+
+function renderAllDetails() {
+    updateSession();
+    let html = `<div class="space-y-8">`;
+    examData.forEach(item => {
+        html += getCardHTML(item);
+    });
+    html += `</div>`;
+    contentArea.innerHTML = html;
+}
+
+</script>
+</body>
+</html>
